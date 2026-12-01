@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Project Login</title>
+  <style>
+    body { font-family: sans-serif; max-width: 400px; margin: 40px auto; }
+    form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 30px; }
+    input[type="text"], input[type="password"], button { padding: 10px; font-size: 16px; }
+    .show-pass { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+    #status { font-weight: bold; color: #0066cc; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+  <div id="status"></div>
+
+  <h2>1. Create an Account</h2>
+  <form id="signupForm">
+    <input type="text" id="signupUser" placeholder="Choose a username" required />
+    <input type="password" id="signupPass" placeholder="Choose a password (min 6 chars)" minlength="6" required />
+    <label class="show-pass">
+      <input type="checkbox" onclick="togglePassword('signupPass')"> Show Password
+    </label>
+    <button type="submit">Sign Up</button>
+  </form>
+
+  <h2>2. Log In</h2>
+  <form id="loginForm">
+    <input type="text" id="loginUser" placeholder="Username" required />
+    <input type="password" id="loginPass" placeholder="Password" required />
+    <label class="show-pass">
+      <input type="checkbox" onclick="togglePassword('loginPass')"> Show Password
+    </label>
+    <button type="submit">Log In</button>
+  </form>
+
+  <script>
+    const statusBox = document.getElementById('status');
+
+    // Toggle between hidden dots and readable text
+    function togglePassword(inputId) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    // Handle Sign Up
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('signupUser').value;
+      const password = document.getElementById('signupPass').value;
+
+      if (password.length < 6) {
+        statusBox.textContent = 'Password must be at least 6 characters long.';
+        return;
+      }
+
+      const res = await fetch('/signup', {
+        method: 'POST',
+        headers: {
+          'x-username': username,
+          'x-password': password
+        }
+      });
+      const data = await res.json();
+      statusBox.textContent = data.message;
+    });
+
+    // Handle Log In
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: {
+          'x-username': document.getElementById('loginUser').value,
+          'x-password': document.getElementById('loginPass').value
+        }
+      });
+      const data = await res.json();
+      if (data.redirect) {
+        window.location.href = data.redirect;
+      } else {
+        statusBox.textContent = data.message;
+      }
+    });
+  </script>
+
+</body>
+</html>
